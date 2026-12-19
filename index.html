@@ -5,101 +5,344 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MyDesign | รับออกแบบ</title>
     <style>
+        /* ===== สีของแต่ละโทน ===== */
+        :root {
+            --glass: rgba(255, 255, 255, 0.28);
+            --glass-strong: rgba(255, 255, 255, 0.45);
+            --edge: rgba(255, 255, 255, 0.65);
+            --text: #101114;
+            --text-soft: rgba(16, 17, 20, 0.7);
+            --overlay: rgba(255, 255, 255, 0.12);
+            --shadow: rgba(0, 0, 0, 0.18);
+            --active-bg: #101114;
+            --active-text: #ffffff;
+        }
+        :root[data-theme="dark"] {
+            --glass: rgba(20, 22, 28, 0.35);
+            --glass-strong: rgba(40, 44, 54, 0.5);
+            --edge: rgba(255, 255, 255, 0.28);
+            --text: #ffffff;
+            --text-soft: rgba(255, 255, 255, 0.75);
+            --overlay: rgba(0, 0, 0, 0.35);
+            --shadow: rgba(0, 0, 0, 0.45);
+            --active-bg: #ffffff;
+            --active-text: #101114;
+        }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: sans-serif;
-            background: #d9dcdf;
-            padding: 24px;
+            color: var(--text);
+            background: #2b2f36;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
 
-        .frame {
-            background: white;
-            border-radius: 24px;
-            min-height: calc(100vh - 48px);
-            padding: 24px;
+        /* ===== วิดีโอพื้นหลังเต็มจอ ===== */
+        .bg-video {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: var(--overlay);
+            z-index: -1;
+            transition: background 0.4s;
         }
 
+        /* ===== สไตล์กระจก ===== */
+        .glass {
+            background: var(--glass);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--edge);
+            border-radius: 28px;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.5),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+                0 10px 32px var(--shadow);
+            transition: background 0.4s, border-color 0.4s;
+        }
+
+        /* ===== แถบเมนู ===== */
         nav {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
+            padding: 12px 16px 12px 24px;
+            border-radius: 50px;
         }
-
         .logo { font-size: 20px; font-weight: bold; }
 
         .menu {
-            background: #f1f2f4;
+            display: flex;
+            gap: 4px;
+            padding: 5px;
             border-radius: 50px;
-            padding: 6px;
+            background: var(--glass);
+            border: 1px solid var(--edge);
         }
-
         .menu a, .contact {
             display: inline-block;
             padding: 10px 18px;
             border-radius: 50px;
-            color: #111;
+            color: var(--text);
+            text-decoration: none;
+        }
+        .menu a.active, .contact {
+            background: var(--active-bg);
+            color: var(--active-text);
+        }
+        .right { display: flex; align-items: center; gap: 10px; }
+
+        .toggle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid var(--edge);
+            background: var(--glass-strong);
+            color: var(--text);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* ===== ส่วนกลาง ===== */
+        .hero {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hero-card {
+            text-align: center;
+            padding: 48px 40px;
+            max-width: 620px;
+        }
+        .hero-card h1 {
+            font-size: clamp(30px, 6vw, 56px);
+            margin-bottom: 16px;
+        }
+        .hero-card p {
+            color: var(--text-soft);
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 50px;
+            background: var(--active-bg);
+            color: var(--active-text);
             text-decoration: none;
         }
 
-        .menu a.active, .contact { background: #111; color: white; }
-        .hero { text-align: center; margin-top: 32px; }
-        .hero h1 { font-size: clamp(28px, 5vw, 48px); margin-bottom: 20px; }
-        .canvas {
-            width: min(300px, 80%);
-            aspect-ratio: 9 / 16;
-            object-fit: cover;
-            border-radius: 20px;
-            background: #f1f2f4;
-        }
-        .frame { display: flex; flex-direction: column; }
+        /* ===== ส่วนล่าง ===== */
         .bottom {
-            margin-top: auto;
-            padding-top: 32px;
             display: flex;
             flex-wrap: wrap;
-            align-items: flex-end;
+            align-items: center;
             justify-content: space-between;
             gap: 16px;
+            padding: 20px 24px;
         }
-        .bottom p { max-width: 320px; line-height: 1.6; }
-        .bottom small { display: block; color: #777; margin-bottom: 6px; }
+        .bottom p { max-width: 340px; line-height: 1.6; }
+        .bottom small { display: block; color: var(--text-soft); margin-bottom: 6px; }
         .tags span {
             display: inline-block;
             padding: 10px 18px;
             margin: 4px 0 0 4px;
-            border: 1px solid #ddd;
+            border: 1px solid var(--edge);
             border-radius: 50px;
+            background: var(--glass);
+        }
+
+        /* ===== แสงสะท้อนที่ขอบกระจก ===== */
+        .glass { position: relative; }
+        .glass::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1.5px;
+            background: linear-gradient(135deg,
+                rgba(255,255,255,0.95) 0%,
+                rgba(255,255,255,0) 32%,
+                rgba(255,255,255,0) 68%,
+                rgba(255,255,255,0.6) 100%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+            pointer-events: none;
+        }
+
+        /* ===== ปุ่มยุบเด้งนุ่ม ๆ ===== */
+        .menu a, .contact, .toggle, .btn, .tags span {
+            transition: transform 0.25s cubic-bezier(.3, 1.6, .5, 1);
+        }
+        .menu a:hover, .contact:hover, .toggle:hover, .btn:hover, .tags span:hover {
+            transform: scale(1.07);
+        }
+        .menu a:active, .contact:active, .toggle:active, .btn:active {
+            transform: scale(0.94);
         }
     </style>
 </head>
 <body>
-    <div class="frame">
-        <nav>
-            <div class="logo">MyDesign</div>
-            <div class="menu">
-                <a href="#" class="active">หน้าแรก</a>
-                <a href="#">บริการ</a>
-                <a href="#">ผลงาน</a>
-            </div>
+    <video class="bg-video" src="hero.mp4" autoplay loop muted playsinline></video>
+
+    <nav class="glass">
+        <div class="logo">MyDesign</div>
+        <div class="menu">
+            <a href="#" class="active">หน้าแรก</a>
+            <a href="#">บริการ</a>
+            <a href="#">ผลงาน</a>
+        </div>
+        <div class="right">
             <a href="#" class="contact">ติดต่อเรา</a>
-        </nav>
+            <button class="toggle" id="toggle" aria-label="สลับโทนสว่าง/มืด">🌙</button>
+        </div>
+    </nav>
 
-        <main class="hero">
+    <main class="hero">
+        <div class="hero-card glass">
             <h1>ออกแบบให้เป็นคุณ</h1>
-            <video class="canvas" src="hero.mp4" autoplay loop muted playsinline></video>
-        </main>
+            <p>รับออกแบบโลโก้และสื่อกราฟิก ให้แบรนด์ของคุณจำง่ายและเป็นตัวเอง</p>
+            <a href="#" class="btn">ดูผลงาน</a>
+        </div>
+    </main>
 
-        <footer class="bottom">
-            <p><small>บริการออกแบบกราฟิก</small>ออกแบบโลโก้และสื่อกราฟิก ให้แบรนด์ของคุณจำง่ายและเป็นตัวเอง</p>
-            <div class="tags">
-                <span>โลโก้</span>
-                <span>โปสเตอร์</span>
-                <span>สื่อออนไลน์</span>
-            </div>
-        </footer>
-    </div>
+    <footer class="bottom glass">
+        <p><small>บริการออกแบบกราฟิก</small>ออกแบบโลโก้และสื่อกราฟิก ให้แบรนด์ของคุณจำง่ายและเป็นตัวเอง</p>
+        <div class="tags">
+            <span>โลโก้</span>
+            <span>โปสเตอร์</span>
+            <span>สื่อออนไลน์</span>
+        </div>
+    </footer>
+
+    <script>
+        var root = document.documentElement;
+        var btn = document.getElementById("toggle");
+
+        function setTheme(t) {
+            root.setAttribute("data-theme", t);
+            btn.textContent = t === "dark" ? "☀️" : "🌙";
+        }
+
+        var saved = null;
+        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        setTheme(saved || (prefersDark ? "dark" : "light"));
+
+        btn.addEventListener("click", function () {
+            var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            setTheme(next);
+            try { localStorage.setItem("theme", next); } catch (e) {}
+        });
+    </script>
+    <script>
+        /* ===== เอฟเฟกต์หักเหแสงที่ขอบกระจก (Chrome / Edge เท่านั้น) ===== */
+        (function () {
+            var ua = navigator.userAgent;
+            var ok = /Chrome\/|Edg\//.test(ua) && !/Firefox|CriOS|FxiOS/.test(ua);
+            if (!ok) return; // เบราว์เซอร์อื่นใช้กระจกเบลอปกติ
+
+            var NS = "http://www.w3.org/2000/svg";
+            var svg = document.createElementNS(NS, "svg");
+            svg.setAttribute("width", "0");
+            svg.setAttribute("height", "0");
+            svg.style.position = "absolute";
+            document.body.appendChild(svg);
+
+            var SCALE = 50;   // ความแรงของการบิดภาพ
+            var BEZEL = 26;   // ความกว้างของขอบที่โค้ง (px)
+
+            function makeMap(w, h, r) {
+                var c = document.createElement("canvas");
+                c.width = w; c.height = h;
+                var ctx = c.getContext("2d");
+                var img = ctx.createImageData(w, h);
+                var hw = w / 2, hh = h / 2, bw = Math.min(BEZEL, hh);
+                for (var y = 0; y < h; y++) {
+                    for (var x = 0; x < w; x++) {
+                        var px = x + 0.5 - hw, py = y + 0.5 - hh;
+                        var qx = Math.abs(px) - (hw - r), qy = Math.abs(py) - (hh - r);
+                        var ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+                        var len = Math.sqrt(ox * ox + oy * oy);
+                        var d = -(len + Math.min(Math.max(qx, qy), 0) - r); // ระยะจากขอบเข้ามาข้างใน
+                        var nx = 0, ny = 0;
+                        if (len > 0) { nx = ox / len * (px < 0 ? -1 : 1); ny = oy / len * (py < 0 ? -1 : 1); }
+                        else if (qx > qy) { nx = px < 0 ? -1 : 1; }
+                        else { ny = py < 0 ? -1 : 1; }
+                        var m = 0;
+                        if (d < bw) { var t = 1 - Math.max(d, 0) / bw; m = t * t; }
+                        var i = (y * w + x) * 4;
+                        img.data[i]     = 128 - nx * m * 127;
+                        img.data[i + 1] = 128 - ny * m * 127;
+                        img.data[i + 2] = 128;
+                        img.data[i + 3] = 255;
+                    }
+                }
+                ctx.putImageData(img, 0, 0);
+                return c.toDataURL();
+            }
+
+            var count = 0;
+            function apply(el) {
+                var id = "glass-f-" + (++count);
+                var filter = document.createElementNS(NS, "filter");
+                filter.setAttribute("id", id);
+                filter.setAttribute("filterUnits", "userSpaceOnUse");
+                filter.setAttribute("primitiveUnits", "userSpaceOnUse");
+                filter.setAttribute("color-interpolation-filters", "sRGB");
+                var fi = document.createElementNS(NS, "feImage");
+                fi.setAttribute("result", "map");
+                fi.setAttribute("x", "0"); fi.setAttribute("y", "0");
+                fi.setAttribute("preserveAspectRatio", "none");
+                var fd = document.createElementNS(NS, "feDisplacementMap");
+                fd.setAttribute("in", "SourceGraphic");
+                fd.setAttribute("in2", "map");
+                fd.setAttribute("scale", SCALE);
+                fd.setAttribute("xChannelSelector", "R");
+                fd.setAttribute("yChannelSelector", "G");
+                filter.appendChild(fi); filter.appendChild(fd);
+                svg.appendChild(filter);
+
+                function update() {
+                    var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+                    if (!w || !h) return;
+                    var r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 28;
+                    r = Math.min(r, w / 2, h / 2);
+                    filter.setAttribute("x", "0"); filter.setAttribute("y", "0");
+                    filter.setAttribute("width", w); filter.setAttribute("height", h);
+                    fi.setAttribute("width", w); fi.setAttribute("height", h);
+                    fi.setAttribute("href", makeMap(w, h, r));
+                    var v = "url(#" + id + ") blur(6px) saturate(170%)";
+                    el.style.backdropFilter = v;
+                    el.style.webkitBackdropFilter = v;
+                }
+                var timer;
+                new ResizeObserver(function () {
+                    clearTimeout(timer);
+                    timer = setTimeout(update, 120);
+                }).observe(el);
+                update();
+            }
+
+            document.querySelectorAll(".glass").forEach(apply);
+        })();
+    </script>
 </body>
 </html>
